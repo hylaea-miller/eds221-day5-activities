@@ -1,0 +1,67 @@
+```{r}
+library(tidyverse)
+library(here)
+library(janitor)
+```
+```{r}
+
+```
+
+```{r}
+us_tilapia_imports <- read_csv(here("data", "us_tilapia_imports.csv"))
+
+```
+
+```{r}
+
+summary(us_tilapia_imports)
+names(us_tilapia_imports)
+dim(us_tilapia_imports)
+skimr::skim(us_tilapia_imports) # if skimr installed
+
+```
+
+```{r}
+us_tilapia_imports_long <- us_tilapia_imports %>%
+  pivot_longer(
+    cols = -country, 
+    names_to = "year",
+    values_to = "imports_tons"
+  )
+
+```
+
+
+
+
+```{r}
+class(us_tilapia_imports_long$year)
+
+us_tilapia_imports_long <- us_tilapia_imports_long %>%
+  mutate(year = as.numeric(year))
+
+```
+```{r}
+yearly_tilapia_tot <- us_tilapia_imports_long %>% # call the dataset
+  dplyr::group_by(year) %>%  #Agrupar pela coluna
+  summarize(tilapia_imports = sum(imports_tons, na.rm = TRUE)) # summarize( nome = sum(coluna, na.rm = TRUE) #retirar valor na
+```
+
+
+```{r}
+
+p1 <- ggplot(yearly_tilapia_tot, aes(x = year, y = tilapia_imports)) +
+  geom_line(color = "blue", linewidth = 1) +
+  labs(
+    title = "Total US Tilapia Imports by Year",
+    x = "Year",
+    y = "Imports (tons)"
+  ) +
+  theme_minimal()
+
+p1
+
+ggsave(here("figs", "total_us_tilapia_imports.png"), p1, width = 7, height = 5, dpi = 300)
+
+```
+
